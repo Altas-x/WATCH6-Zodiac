@@ -1,6 +1,10 @@
-# 腕上生肖符石 1.0.0 · WATCH 6
+# 腕上生肖符石 1.0.1 · WATCH 6
 
-适用于华为 WATCH 6 的 ArkTS 互动符石。十二生肖各有一页，第 13 页为合璧。每页配有明暗两种图案和独立的循环声呐。
+[下载 1.0.1 未签名 HAP](https://github.com/Altas-x/WATCH6-Zodiac/releases/download/v1.0.1/WATCH6-Zodiac-1.0.1-unsigned.hap) · [1.0.0 原版及 HAP](https://github.com/Altas-x/WATCH6-Zodiac/releases/tag/v1.0.0)
+
+**合璧页音效较响，首次试听请先降低手表媒体音量。** 真机安装前需要为目标设备配置调试签名。
+
+适用于华为 WATCH 6 的 ArkTS 互动符石。十二生肖各有一页，第 13 页为合璧。每页配有明暗两种图案和独立的循环音效。
 
 <img src="entry/src/main/resources/base/media/stone_00_off.webp" width="132" alt="鼠符石熄灭"> <img src="entry/src/main/resources/base/media/stone_00_on.webp" width="132" alt="鼠符石点亮"> <img src="entry/src/main/resources/base/media/stone_12_on.webp" width="132" alt="合璧点亮">
 
@@ -8,6 +12,8 @@
 
 - 隔空划一划换页，敲一敲或轻点屏幕切换亮灭。长按中间约半秒可静音或重新开启声呐。
 - 合璧在第 13 页。打开后从鼠符石向前翻一页，就能直接看到十二枚符石。敲一敲同时点亮，再敲一次同时熄灭。
+- 1.0.1 仅更换合璧的声音。合璧点亮后循环播放约 3.20 秒的高频音效，SoundPool 左右声道增益均为 1.0。长按中央约半秒静音，再长按恢复。静音设置会保留。
+- 前 12 页沿用原始声音及 0.48 的声道增益。应用不修改系统音量。
 - 切换页面或回到后台时会停声并熄灭。
 - 表冠可双向翻页。长按屏幕顶部约半秒进入手势检测，划一划和敲一敲会分别计数。轻点退出检测，长按重新监听。
 

@@ -12,10 +12,11 @@ class Empty{}
 class Click{constructor(node){this.id=node.id}}
 class Slide extends Click{constructor(node,n){super(node);this.n=n}}
 let open=new Set(),loads=0,releases=0,plays=[],stops=[],callbacks=[],selected=[],active=false,enables=0,fails=1,nodes=true,waiting=false,queue=[],vibes=[]
+const playbackParams=[]
 const media={createSoundPool:async()=>{let fn;return {
  on(event,cb){assert.equal(event,'loadComplete');fn=cb},
  load:async(fd,offset,len)=>{assert.equal(offset,0);assert(len>1000);loads++;if(waiting)queue.push(()=>fn(fd+1));else fn(fd+1);return fd+1},
- play:async(id,args)=>{assert.equal(args.loop,z?-1:0);plays.push(id);return plays.length},
+ play:async(id,args)=>{assert.equal(args.loop,z?-1:0);plays.push(id);playbackParams.push([args.leftVolume,args.rightVolume,args.loop]);return plays.length},
  stop:async(handle)=>stops.push(handle),release:async()=>{releases++}
 }}}
 const owner={getRawFdSync(path){assert(!open.has(path));open.add(path);let len=fs.statSync(root+'resources/rawfile/'+path).size;return {fd:Number(path.match(/[0-9]+/)[0]),offset:0,length:len}},closeRawFdSync(path){assert(open.delete(path))}}
@@ -43,6 +44,16 @@ for(let i=0;i<N;i++){
   if(i%2===0)cls.clickControl()
   advance(170);cls.clickControl();assert(cls.lit&&cls.level===1);assert(fire(0).consumed);await wait()
   assert.equal(plays.at(-1),i+1)
+  const level=i===12?1:0.48
+  assert.deepEqual(playbackParams.at(-1),[level,level,-1])
+  if(i===12){
+   const count=plays.length
+   hold();await wait()
+   assert(cls.lit&&!cls.soundOn);assert.equal(plays.length,count);assert.equal(stops.at(-1),count)
+   hold();await wait()
+   assert(cls.lit&&cls.soundOn);assert.equal(plays.length,count+1);assert.equal(plays.at(-1),13)
+   assert.deepEqual(playbackParams.at(-1),[1,1,-1])
+  }
   advance(3800);assert(cls.lit);fire(0);advance(200);assert(!cls.lit&&cls.level===0);assert.equal(stops.at(-1),plays.length)
   advance(320)
  }
@@ -76,5 +87,5 @@ if(z){
  cls.onPageHide();cls.onPageShow();cls.onPageHide();await wait();assert.equal(open.size,0);assert.equal(stops.length,plays.length)
 }
 unavailable='SystemCapability.Multimedia.Media.SoundPool';cls.onPageShow();advance(1000);await wait();let m=plays.length;fire(0);advance(350);await wait();assert(state());assert.equal(plays.length,m);cls.onPageHide();cls.aboutToDisappear();await wait();assert.equal(open.size,0);assert.equal(clock.size,0)
-console.log('PASS',z?'Zodiac':'LingFu',N,'pages; rearm, monitor, selection, proposals, delayed/no callback, dedupe, crown, taps, diagnostic, mute/retry, hide, releases OK.',{enables,loads,plays:plays.length,stops:stops.length,releases})
+console.log('PASS',z?'Zodiac':'LingFu',N,'pages; rearm, monitor, selection, proposals, delayed/no callback, dedupe, crown, taps, diagnostic, per-page volume, combined mute/resume, hide, releases OK.',{enables,loads,plays:plays.length,stops:stops.length,releases})
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -81,7 +81,9 @@ export class Sonar {
     }
     this.started = ticket;
     try {
-      const params: media.PlayParameters = { loop: -1, leftVolume: 0.48, rightVolume: 0.48, priority: 0 };
+      // 仅合璧页（索引 12）使用最大流音量，系统媒体音量仍由用户控制。
+      const volume: number = this.wanted === 12 ? 1.0 : 0.48;
+      const params: media.PlayParameters = { loop: -1, leftVolume: volume, rightVolume: volume, priority: 0 };
       const handle = await player.play(id, params);
       if (ticket !== this.serial || !this.visible || player !== this.pool || this.wanted < 0) {
         await player.stop(handle);
