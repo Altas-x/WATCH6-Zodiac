@@ -1,13 +1,8 @@
 # 腕上生肖符石 1.0.0 · WATCH 6
 
-## 签名和安装
+适用于华为 WATCH 6 的 ArkTS 互动符石。十二生肖各有一页，第 13 页为合璧。每页配有明暗两种图案和独立的循环声呐。
 
-1. 解压后用 DevEco Studio 打开包含 build-profile.json5 的 Zodiac 文件夹，等待同步。工程使用 HarmonyOS 26.0.0 SDK。
-2. 连接手表，确认调试授权。在 DevEco Studio 的设备列表中选中手表。
-3. 打开 File → Project Structure → Project → Signing Configs，为 default 配置自己的签名。使用自动签名时勾选 Automatically generate signature，按提示登录自己的开发者账号并保存。
-4. 选中 entry 模块并点击 Run，重新构建、签名和部署。签名成功后可在 entry/build/default/outputs/default 下查找 entry-default-signed.hap。
-
-工程不含个人签名和证书。另附的 HAP 是未签名调试包。用工程签名会生成新包。
+<img src="entry/src/main/resources/base/media/stone_00_off.webp" width="132" alt="鼠符石熄灭"> <img src="entry/src/main/resources/base/media/stone_00_on.webp" width="132" alt="鼠符石点亮"> <img src="entry/src/main/resources/base/media/stone_12_on.webp" width="132" alt="合璧点亮">
 
 ## 操作
 
@@ -16,8 +11,30 @@
 - 切换页面或回到后台时会停声并熄灭。
 - 表冠可双向翻页。长按屏幕顶部约半秒进入手势检测，划一划和敲一敲会分别计数。轻点退出检测，长按重新监听。
 
-## 验证信息
+## 开发和构建
 
-工程面向 wearable 设备。应用标识为 com.wristzodiac.stones。当前未做 WATCH 6 实机测试，请在手表上确认手势、震动和媒体音量。可选开发测试使用 Node.js 24 在本目录运行 node check-input.cjs，模拟启动时控制器暂不可用以及后续重试。
+工程使用 ArkTS 和 Stage 模型，设备类型为 `wearable`，包名为 `com.wristzodiac.stones`。用 DevEco Studio 直接打开包含 `build-profile.json5` 的仓库根目录，等待同步后选择 `entry` 模块。
 
-配套未签名 HAP 的 SHA-256 为 `64b3b6f4d01cfdbd5e675a8ba73e53f9fa84b3230389748cd3090abe0e206e6c`。
+兼容版本和目标版本均保留为 HarmonyOS 26.0.0。编译时使用 DevEco 自带的 SDK，以适配 26.0.x 补丁版本。本工程已在 Windows、DevEco Studio 26.0.1.450 和 SDK 26.0.1.130 下通过调试构建。
+
+在已配置 OHPM 和 Hvigor 的终端中执行以下命令。
+
+```sh
+ohpm install
+hvigorw --mode module -p product=default -p module=entry@default -p buildMode=debug assembleHap
+```
+
+默认输出为 `entry/build/default/outputs/default/entry-default-unsigned.hap`。未签名包不能直接安装到真机。
+
+## 签名和真机测试
+
+1. 将手表连接到 DevEco Studio，完成调试授权，在设备列表中选中手表。
+2. 打开 File → Project Structure → Project → Signing Configs，给 default 配置调试签名。使用自动签名时勾选 Automatically generate signature，按提示登录开发者账号并保存。
+3. 运行 entry 模块。签名成功后可在构建输出目录查看 `entry-default-signed.hap`。覆盖安装时请沿用原包名和原签名身份。
+4. 在手表上分别检查冷启动、收到通知后和返回前台时的手势计数与页面动作。再检查表冠、声音和轻震。音频功能依赖设备的 SoundPool 能力。
+
+仓库不含个人证书和密钥。签名设置可能写入已跟踪的 `build-profile.json5`，提交前请检查差异，避免提交签名配置、密码或本机路径。
+
+## 输入测试
+
+使用 Node.js 24 在仓库根目录运行 `node check-input.cjs`。脚本会模拟第一次获取手势控制器失败，随后检查重试、重复回调、翻页、手势检测和后台资源释放。预期最终输出 `PASS`。模拟测试通过后，仍需在 WATCH 6 上检查实际的手势识别、音频和振动。
